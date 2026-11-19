@@ -779,13 +779,10 @@
     let rec;
     if(id){rec=JSON.parse(JSON.stringify(state.ky.records.find(r=>r.id===id)||blankKYRecord()));}
     else{
-      const latest=state.ky.records.find(r=>!r.siteId||r.siteId===state.config.currentSiteId);
-      if(latest){
-        rec=JSON.parse(JSON.stringify(latest));
-        rec.id=null;rec.date=todayStr();rec.workContent='';
-        rec.hazards=[{hazard:'',measure:''},{hazard:'',measure:''},{hazard:'',measure:''}];
-        rec.notes='';rec.result='';rec.createdAt=null;rec.updatedAt=null;
-      }else rec=blankKYRecord();
+      // 新規作成では前回のKY記録を複製しない。
+      // 他の人の職長・担当者・入力者・作業員・時間などが残るのを防ぐ。
+      // 現場概要、端末に保存された自分の会社名・入力者名などの初期値は blankKYRecord() 側で設定する。
+      rec=blankKYRecord();
     }
     state.ky._rec=rec;state.ky._isNew=!id;state.ky.view='form';state.ky.currentId=id||null;
     renderKYForm(rec,!id);
